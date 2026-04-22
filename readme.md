@@ -1,4 +1,9 @@
 # AutoStream AI Sales Agent (Maya)
+## Live Demo
+Try the Deployed app here:
+https://autostream-ai-agent-dtpi5lrskxwt86wgrwkugq.streamlit.app
+
+---
 
 Maya is a conversational AI sales assistant built for a fictional SaaS product, **AutoStream** — a platform for automated video editing.
 
@@ -10,6 +15,21 @@ The agent:
 
 This project focuses on building a **stateful, controlled agent workflow**, rather than a free-form chatbot.
 
+
+### Feature Matrix
+
+| Feature Type | Feature Description | Status |
+| :--- | :--- | :---: |
+| **Required** | RAG-based Product & Pricing Support | ✅ |
+| **Required** | High-Intent User Detection | ✅ |
+| **Required** | Lead Details Collection (Name, Email, Platform) | ✅ |
+| **Required** | Tool Execution (Mock Backend Lead Capture) | ✅ |
+| **Required** | Stateful Agent Workflow (LangGraph) | ✅ |
+| ⭐️ **Supplemental** | **RAG Query Rewriting:** Maps conversational synonyms to document headers. | ✅ |
+| ⭐️ **Supplemental** | **Unified Extraction:** Classifies intent and extracts data in a single LLM call. | ✅ |
+| ⭐️ **Supplemental** | **Multi-Intent Handling:** Handles questions asked *during* the lead capture trap. | ✅ |
+| ⭐️ **Supplemental** | **Graceful Refusals:** Safely aborts lead capture if the user declines to share info. | ✅ |
+| ⭐️ **Supplemental** | **Python Fallbacks:** Uses strict Regex validation if LLM entity extraction fails. | ✅ |
 ---
 
 ## Tech Stack
@@ -42,20 +62,11 @@ streamlit run app.py
 ```
 ## Architecture Overview
 
-The agent is built using **LangGraph**, allowing the workflow to be modeled as a state machine instead of a simple LLM chain.
+The system is built using **LangGraph**, modeling the conversation as a deterministic state machine rather than relying on a traditional, less predictable LLM agent loop. This structured approach enforces clear control over the workflow, ensuring the agent cannot skip steps or trigger lead capture without completing the required data collection.
 
-**Core components:**
-- Intent classification  
-- RAG-based response generation  
-- Lead information collection  
-- Tool execution  
+Each interaction begins with a lightweight routing node that classifies user intent and directs the flow. Standard queries are handled through a **RAG pipeline**, where user inputs are rewritten to improve retrieval quality against a local FAISS vector store. When high-intent behavior is detected, the flow transitions into a dedicated lead-collection loop designed to gather user details in a controlled manner.
 
-State is managed through a central `AgentState` object that tracks:
-- conversation history  
-- detected intent  
-- lead fields (name, email, platform)  
-
-Multi-turn memory is handled using LangGraph’s `MemorySaver`, with a `thread_id` provided by the frontend.
+State is managed through a centralized `AgentState` TypedDict, which tracks conversation history, intent, and extracted fields (name, email, platform). Multi-turn memory is maintained using LangGraph’s `MemorySaver`, with a unique `thread_id` from the Streamlit frontend mapped directly to the backend state. This enables consistent context retention across the session without requiring external storage.
 
 ---
 
@@ -82,5 +93,3 @@ A backend service (FastAPI or Flask) can be used to connect the agent with the W
 3. The message is passed to the LangGraph agent  
 4. The agent processes the request (intent → RAG or lead collection)  
 5. The response is sent back via the WhatsApp API  
-
-This ensures persistent, stateful conversations for each user.
