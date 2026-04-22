@@ -1,0 +1,27 @@
+# ── LLM Provider ──────────────────────────────────────────────────────────────
+openai>=1.50.0,<2.0.0                  # OpenAI client (still needed by langchain-openai internals)
+
+# ── LangChain Ecosystem ────────────────────────────────────────────────────────
+langchain>=0.3.0,<0.4.0
+langchain-core>=0.3.0,<0.4.0
+langchain-openai>=0.2.0,<0.3.0        # ChatOpenAI wrapper (used with OpenRouter base_url)
+langchain-community>=0.3.0,<0.4.0
+langchain-huggingface>=0.1.0,<0.2.0   # ← ADD: HuggingFaceEmbeddings for local RAG embeddings
+
+# ── Agent / Graph Orchestration ───────────────────────────────────────────────
+langgraph>=0.2.0,<0.4.0
+
+# ── RAG / Vector Store ────────────────────────────────────────────────────────
+faiss-cpu>=1.8.0,<2.0.0
+tiktoken>=0.7.0,<1.0.0
+sentence-transformers>=3.0.0,<4.0.0   # ← ADD: backend for all-MiniLM-L6-v2
+
+# ── Validation & Config ───────────────────────────────────────────────────────
+pydantic>=2.7.0,<3.0.0
+python-dotenv>=1.0.0,<2.0.0
+
+# ── CLI Presentation ──────────────────────────────────────────────────────────
+rich>=13.7.0,<14.0.0
+
+# ── UI ──────────────────────────────────────────────────────────
+streamlit
