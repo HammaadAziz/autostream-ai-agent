@@ -10,22 +10,25 @@ from rag_pipeline import get_cached_retriever, get_relevant_context
 from state import AgentState
 from tools import mock_lead_capture, validate_email
 
+import os
+import streamlit as st
+
 load_dotenv()
 
-import os
+api_key = os.getenv("OPENAI_API_KEY") or st.secrets.get("OPENAI_API_KEY")
 
 _llm = ChatOpenAI(
-    model="openai/gpt-4o-mini", 
+    model="openai/gpt-4o-mini",
     temperature=0.4,
     base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ.get("OPENAI_API_KEY"),
+    api_key=api_key,
 )
 
 _llm_util = ChatOpenAI(
-    model="openai/gpt-4o-mini", 
+    model="openai/gpt-4o-mini",
     temperature=0,
     base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ.get("OPENAI_API_KEY"),
+    api_key=api_key,
 )
 
 
@@ -168,7 +171,7 @@ def classify_intent_node(state: AgentState) -> dict:
         '  "high_intent"     -- clearly wants to sign up, try, buy, or start using\n\n'
         f'User message: "{last_msg}"\n\n'
         'Reply with ONLY a JSON object (no markdown):\n'
-        '{"intent": "<category>"}'  # <-- Removed the confidence requirement
+        '{"intent": "<category>"}' 
     )
 
     response = _llm_util.invoke([HumanMessage(content=prompt)])
@@ -307,7 +310,7 @@ def collect_lead_info_node(state: AgentState) -> dict:
                 }
 
     if "platform" in missing:
-        raw_platform = classification.get("platform") # <-- Changed to classification
+        raw_platform = classification.get("platform")
 
         if not raw_platform and missing[0] == "platform":
             raw_platform = last_msg
@@ -342,7 +345,7 @@ def collect_lead_info_node(state: AgentState) -> dict:
     return {**updates, "messages": [AIMessage(content=reply)]}
 
 
-# ── Node 4: capture_lead (calls mock_lead_capture if all fields detected)
+#  Node 4: capture_lead (calls mock_lead_capture if all fields detected)
 
 def capture_lead_node(state: AgentState) -> dict:
     name     = state["lead_name"]
